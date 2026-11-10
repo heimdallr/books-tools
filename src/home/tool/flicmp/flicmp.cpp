@@ -26,7 +26,7 @@ constexpr auto APP_ID = "flicmp";
 
 void go(const int argc, char* argv[])
 {
-	const auto db = Create(DB::Factory::Impl::Sqlite, std::format("path={};flag=READONLY", argv[1]));
+	const auto db = DB::Factory::Create<DB::IDatabase>(DB::IFactory::Impl::Sqlite, std::format("path={}", argv[1]));
 	if (!db)
 		throw std::invalid_argument(std::format("cannot open database{}", argv[1]));
 

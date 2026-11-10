@@ -5,7 +5,7 @@
 
 namespace HomeCompa::DB {
 
-class IDatabase;
+class IDatabaseWritable;
 class IQuery;
 
 }
@@ -38,7 +38,7 @@ public:
 public:
 	virtual ~IDump() = default;
 
-	virtual DB::IDatabase& SetDatabase(std::unique_ptr<DB::IDatabase>) noexcept = 0;
+	virtual DB::IDatabaseWritable& SetDatabase(std::unique_ptr<DB::IDatabaseWritable>) noexcept = 0;
 
 	virtual const QString& GetName() const noexcept = 0;
 

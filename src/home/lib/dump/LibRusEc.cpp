@@ -151,7 +151,7 @@ private: // IDatabase
 		return m_name;
 	}
 
-	DB::IDatabase& SetDatabase(std::unique_ptr<DB::IDatabase> db) noexcept override
+	DB::IDatabaseWritable& SetDatabase(std::unique_ptr<DB::IDatabaseWritable> db) noexcept override
 	{
 		m_db = std::move(db);
 		return *m_db;
@@ -283,8 +283,8 @@ left join libseqs s on s.sid = ls.sid
 	}
 
 private:
-	std::unique_ptr<DB::IDatabase> m_db;
-	const QString                  m_name { "librusec" };
+	std::unique_ptr<DB::IDatabaseWritable> m_db;
+	const QString                          m_name { "librusec" };
 };
 
 } // namespace

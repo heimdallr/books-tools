@@ -25,12 +25,12 @@
 #include "util/ImageUtil.h"
 #include "util/LogConsoleFormatter.h"
 #include "util/files.h"
+#include "util/progress.h"
 
 #include "log.h"
 #include "zip.h"
 
 #include "config/version.h"
-#include "util/progress.h"
 
 using namespace HomeCompa;
 

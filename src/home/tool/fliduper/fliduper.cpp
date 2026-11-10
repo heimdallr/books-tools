@@ -49,11 +49,11 @@ using Replacement = std::unordered_map<BookItem, BookItem, Util::PairHash<QStrin
 
 struct Settings
 {
-	QStringList                    arguments;
-	QString                        logFileName;
-	QString                        dumpWildCards;
-	int                            hammingThreshold { 10 };
-	std::unique_ptr<DB::IDatabase> database;
+	QStringList                            arguments;
+	QString                                logFileName;
+	QString                                dumpWildCards;
+	int                                    hammingThreshold { 10 };
+	std::unique_ptr<DB::IDatabaseWritable> database;
 };
 
 class UniqueFileConflictResolver final : public UniqueFileStorage::IUniqueFileConflictResolver
@@ -112,7 +112,7 @@ private:
 	Replacement& m_replacement;
 };
 
-auto GetTemporaryTable(DB::IDatabase& db)
+auto GetTemporaryTable(DB::IDatabaseWritable& db)
 {
 	return db.CreateTemporaryTable({ "Folder VARCHAR (64)", "File VARCHAR (256)", "FolderOrigin VARCHAR (64)", "FileOrigin VARCHAR (256)" });
 }
@@ -150,7 +150,7 @@ where File.FileId = Id.FileId
 		->Execute();
 }
 
-void WriteDuplicate(DB::IDatabase& db, const Replacement& replacement)
+void WriteDuplicate(DB::IDatabaseWritable& db, const Replacement& replacement)
 {
 	if (replacement.empty())
 		return;
@@ -168,7 +168,7 @@ void WriteDuplicate(DB::IDatabase& db, const Replacement& replacement)
 	tr->Commit();
 }
 
-void WriteOldDuplicate(DB::IDatabase& db, const UniqueFileStorage::OldDuplicates& oldDuplicates)
+void WriteOldDuplicate(DB::IDatabaseWritable& db, const UniqueFileStorage::OldDuplicates& oldDuplicates)
 {
 	if (oldDuplicates.empty())
 		return;
@@ -213,7 +213,7 @@ void GetReplacement(DB::IDatabase& db, const QString& path, UniqueFileStorage& u
 	}
 }
 
-void GetReplacement(DB::IDatabase& db, const QStringList& archives, UniqueFileStorage& uniqueFileStorage, InpDataProvider& inpDataProvider)
+void GetReplacement(DB::IDatabaseWritable& db, const QStringList& archives, UniqueFileStorage& uniqueFileStorage, InpDataProvider& inpDataProvider)
 {
 	const auto totalCount = [&] {
 		const auto tmpTable = db.CreateTemporaryTable({ "Folder VARCHAR (64)" });
@@ -230,7 +230,7 @@ void GetReplacement(DB::IDatabase& db, const QStringList& archives, UniqueFileSt
 		return query->Get<size_t>(0);
 	}();
 
-	Util::Progress progress(totalCount, "parsing");
+	Util::Progress progress(static_cast<int64_t>(totalCount), "parsing");
 
 	for (const auto& archive : archives)
 		GetReplacement(db, archive, uniqueFileStorage, inpDataProvider, progress);
@@ -262,7 +262,7 @@ Settings ProcessCommandLine(const QCoreApplication& app)
 
 	settings.logFileName   = parser.isSet(logOption) ? parser.value(logOption) : defaultLogPath;
 	settings.arguments     = parser.positionalArguments();
-	settings.database      = Create(DB::Factory::Impl::Sqlite, std::format("path={};flag=READWRITE", parser.value(DATABASE)));
+	settings.database      = DB::Factory::Create<DB::IDatabaseWritable>(DB::IFactory::Impl::Sqlite, std::format("path={}", parser.value(DATABASE)));
 	settings.dumpWildCards = parser.value(DUMP);
 	if (parser.isSet(HAMMING_THRESHOLD))
 		settings.hammingThreshold = parser.value(HAMMING_THRESHOLD).toInt();
@@ -316,7 +316,7 @@ int main(int argc, char* argv[])
 		}
 		else
 		{
-			auto archives = GetArchives(settings.arguments);
+			auto archives      = GetArchives(settings.arguments);
 			settings.arguments = archives | std::views::transform([](const Archive& item) {
 									 return QFileInfo(item.filePath).fileName();
 								 })

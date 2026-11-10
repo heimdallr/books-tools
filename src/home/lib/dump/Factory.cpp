@@ -99,7 +99,7 @@ std::string GetLine(std::ifstream& inp)
 	return {};
 }
 
-void FillTables(DB::IDatabase& db, const std::filesystem::path& path)
+void FillTables(DB::IDatabaseWritable& db, const std::filesystem::path& path)
 {
 	std::ifstream inp(path);
 	inp.seekg(0, std::ios_base::end);
@@ -168,7 +168,7 @@ std::unique_ptr<IDump> CreateExists(const std::filesystem::path& sqlDir, const s
 	if (is_directory(dbPath))
 		throw std::invalid_argument("database path must be a file");
 
-	auto       db    = Create(DB::Factory::Impl::Sqlite, std::format("path={};flag={}", dbPath.string(), "READONLY"));
+	auto       db    = DB::Factory::Create<DB::IDatabaseWritable>(DB::IFactory::Impl::Sqlite, std::format("path={}", dbPath.string()));
 	const auto query = db->CreateQuery("select Value from Settings where Id='SourceLib'");
 	query->Execute();
 	assert(!query->Eof());
@@ -177,7 +177,7 @@ std::unique_ptr<IDump> CreateExists(const std::filesystem::path& sqlDir, const s
 	return dump;
 }
 
-void CreateTablesImpl(const IDump& dump, DB::IDatabase& db)
+void CreateTablesImpl(const IDump& dump, DB::IDatabaseWritable& db)
 {
 	const auto tr = db.CreateTransaction();
 	dump.CreateTables([&](const std::string_view command) {
@@ -188,7 +188,7 @@ void CreateTablesImpl(const IDump& dump, DB::IDatabase& db)
 	tr->Commit();
 }
 
-void FillTablesImpl(const std::filesystem::path& sqlDir, const IDump& dump, DB::IDatabase& db)
+void FillTablesImpl(const std::filesystem::path& sqlDir, const IDump& dump, DB::IDatabaseWritable& db)
 {
 	std::ranges::for_each(
 		std::filesystem::directory_iterator { sqlDir } | std::views::filter([](const auto& entry) {
@@ -265,7 +265,7 @@ bool ReplaceImpl(const long long id, std::vector<QString>& value, const ReplaceS
 }
 
 void ReplaceImpl(
-	DB::IDatabase&                           db,
+	DB::IDatabaseWritable&                   db,
 	const IDump::DictionaryTableDescription& tableSrc,
 	const IDump::DictionaryTableDescription& tableDst,
 	DB::IDatabase&                           dbReplacement,
@@ -305,7 +305,7 @@ void ReplaceImpl(
 	tr->Commit();
 }
 
-void UpdateImpl(DB::IDatabase& db, const IDump::DictionaryTableDescription& table, const auto& additional)
+void UpdateImpl(DB::IDatabaseWritable& db, const IDump::DictionaryTableDescription& table, const auto& additional)
 {
 	if (!table.table)
 		return;
@@ -390,7 +390,7 @@ void UpdateImpl(DB::IDatabase& db, const IDump::DictionaryTableDescription& tabl
 	tr->Commit();
 }
 
-void Append(DB::IDatabase& db, const IDump::LinkTableDescription& tableDescription, DB::IDatabase& dbSource, const QString& tableSource, const QStringList& fieldsSource, const QString& dumpName)
+void Append(DB::IDatabaseWritable& db, const IDump::LinkTableDescription& tableDescription, DB::IDatabase& dbSource, const QString& tableSource, const QStringList& fieldsSource, const QString& dumpName)
 {
 	const auto query   = dbSource.CreateQuery(std::format("select {} from {} t join Library l on l.Id = t.LibraryId and l.Name = '{}'", fieldsSource.join(','), tableSource, dumpName));
 	const auto tr      = db.CreateTransaction();
@@ -418,12 +418,12 @@ void Append(DB::IDatabase& db, const IDump::LinkTableDescription& tableDescripti
 	tr->Commit();
 }
 
-void ReplaceImpl(const std::filesystem::path& replacementPath, const IDump& dump, DB::IDatabase& db)
+void ReplaceImpl(const std::filesystem::path& replacementPath, const IDump& dump, DB::IDatabaseWritable& db)
 {
 	if (replacementPath.empty())
 		return;
 
-	auto dbReplacement = Create(DB::Factory::Impl::Sqlite, std::format("path={};flag={}", replacementPath.string(), "READONLY"));
+	auto dbReplacement = DB::Factory::Create<DB::IDatabase>(DB::IFactory::Impl::Sqlite, std::format("path={}", replacementPath.string()));
 
 	const QRegularExpression expressions[] { QRegularExpression { R"(^(.+?)\s*[\(\[]\s*(.+?)\s*[\)\]]\s*(.*?)$)" } };
 	const auto               processBrackets = [&](std::vector<QString>& values) {
@@ -524,7 +524,7 @@ std::unique_ptr<IDump> Create(const std::filesystem::path& sqlDir, const std::fi
 		return CreateExists(sqlDir, dbPath);
 
 	auto  dump = CreateImpl(sqlDir, sourceLib);
-	auto& db   = dump->SetDatabase(Create(DB::Factory::Impl::Sqlite, std::format("path={};flag={}", dbPath.string(), "CREATE")));
+	auto& db   = dump->SetDatabase(DB::Factory::Create<DB::IDatabaseWritable>(DB::IFactory::Impl::Sqlite, std::format("path={}", dbPath.string())));
 
 	CreateTablesImpl(*dump, db);
 	FillTablesImpl(sqlDir, *dump, db);

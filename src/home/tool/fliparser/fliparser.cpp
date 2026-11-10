@@ -86,14 +86,14 @@ using Replacement = std::unordered_map<BookItem, BookItem, Util::PairHash<QStrin
 
 struct Settings
 {
-	std::filesystem::path          outputFolder;
-	std::filesystem::path          collectionInfoTemplateFile;
-	std::filesystem::path          inpxPath;
-	QString                        collectionInfoDateFormat { "yyyy-MM-dd" };
-	QString                        sourceLib;
-	ptrdiff_t                      maxSeriesPerBook { std::numeric_limits<ptrdiff_t>::max() };
-	bool                           isDeleted { false };
-	std::unique_ptr<DB::IDatabase> database;
+	std::filesystem::path                  outputFolder;
+	std::filesystem::path                  collectionInfoTemplateFile;
+	std::filesystem::path                  inpxPath;
+	QString                                collectionInfoDateFormat { "yyyy-MM-dd" };
+	QString                                sourceLib;
+	ptrdiff_t                              maxSeriesPerBook { std::numeric_limits<ptrdiff_t>::max() };
+	bool                                   isDeleted { false };
+	std::unique_ptr<DB::IDatabaseWritable> database;
 };
 
 class IAnnotationCollector // NOLINT(cppcoreguidelines-special-member-functions)
@@ -263,7 +263,7 @@ join Folder d on d.FolderId = f.FolderId and d.Name = ?)");
 	);
 }
 
-void WriteToDatabase(DB::IDatabase& db, QString folder, Book& book)
+void WriteToDatabase(DB::IDatabaseWritable& db, QString folder, Book& book)
 {
 	FixFolderSuffix(folder);
 	const auto tr = db.CreateTransaction();
@@ -1034,7 +1034,7 @@ int main(int argc, char* argv[])
 		settings.collectionInfoTemplateFile = parser.value(COLLECTION_INFO_TEMPLATE).toStdWString();
 
 		if (parser.isSet(DATABASE))
-			settings.database = Create(DB::Factory::Impl::Sqlite, std::format("path={};flag=READWRITE", parser.value(DATABASE)));
+			settings.database = DB::Factory::Create<DB::IDatabaseWritable>(DB::IFactory::Impl::Sqlite, std::format("path={}", parser.value(DATABASE)));
 
 		settings.sourceLib = parser.value(LIBRARY).toLower();
 		if (settings.sourceLib.isEmpty())

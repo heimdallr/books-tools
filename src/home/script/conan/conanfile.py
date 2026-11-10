@@ -23,12 +23,12 @@ class FLiTools(ConanFile):
     
     def requirements(self):
         self.requires("boost/1.89.0")
+        self.requires("gtest/1.18.0")
         self.requires("plog/1.1.10")
         self.requires("xerces-c/3.3.0")
         self.requires("libjxl/0.12.0")
         self.requires("cimg/3.3.2")
         self.requires("sqlite3/3.53.4")
-        self.requires("libxml2/2.15.3")
         self.requires("zlib/1.3.2")
         self.requires(f"icu/{self.icu_version}")
 
@@ -38,7 +38,6 @@ class FLiTools(ConanFile):
         u.configure_icu(self)
         u.configure_libjxl(self)
         u.configure_sqlite3(self)
-        u.configure_libxml2(self)
         u.configure_zlib(self)
 
     def generate(self):

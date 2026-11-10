@@ -50,10 +50,10 @@ constexpr auto DATABASE                     = "database";
 
 struct Options
 {
-	QString                        sourceLib;
-	QStringList                    args;
-	unsigned int                   maxThreadCount { std::thread::hardware_concurrency() };
-	std::unique_ptr<DB::IDatabase> database;
+	QString                                sourceLib;
+	QStringList                            args;
+	unsigned int                           maxThreadCount { std::thread::hardware_concurrency() };
+	std::unique_ptr<DB::IDatabaseWritable> database;
 };
 
 void SerializeHashSections(const long long fileId, const QStringList& sections, DB::ITransaction& tr)
@@ -61,7 +61,7 @@ void SerializeHashSections(const long long fileId, const QStringList& sections, 
 	const auto command = tr.CreateCommand("insert into Section(FileId, ParentSectionId, Hash, WordCount, SymbolCount, SimHash) values(?, ?, ?, ?, ?, ?)");
 
 	std::stack<long long> stack { { -1 } };
-	qsizetype              depth = -1;
+	qsizetype             depth = -1;
 	for (const auto& str : sections)
 	{
 		const auto split = str.split('\t');
@@ -299,7 +299,7 @@ int main(int argc, char* argv[])
 	if (parser.isSet(DATABASE))
 	{
 		const auto dbPath = parser.value(DATABASE);
-		options.database  = Create(DB::Factory::Impl::Sqlite, std::format("path={};flag={}", dbPath, QFile::exists(dbPath) ? "READWRITE" : "CREATE"));
+		options.database  = DB::Factory::Create<DB::IDatabaseWritable>(DB::IFactory::Impl::Sqlite, std::format("path={}", dbPath));
 	}
 
 	options.args = parser.positionalArguments();

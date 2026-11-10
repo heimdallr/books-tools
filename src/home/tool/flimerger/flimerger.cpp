@@ -45,14 +45,14 @@ constexpr auto DUMP                         = "dump";
 
 struct Settings
 {
-	QDir                           outputDir;
-	QStringList                    arguments;
-	QString                        logFileName;
-	QString                        dumpWildCards;
-	std::unique_ptr<DB::IDatabase> database;
+	QDir                                   outputDir;
+	QStringList                            arguments;
+	QString                                logFileName;
+	QString                                dumpWildCards;
+	std::unique_ptr<DB::IDatabaseWritable> database;
 };
 
-size_t WriteParsedBooks(DB::IDatabase& db, const QString& folder, InpDataProvider& inpDataProvider, const Zip& zip)
+size_t WriteParsedBooks(DB::IDatabaseWritable& db, const QString& folder, InpDataProvider& inpDataProvider, const Zip& zip)
 {
 	size_t count = 0;
 
@@ -94,7 +94,7 @@ struct ProcessResult
 	}
 };
 
-ProcessResult ProcessArchive(const QDir& outputDir, DB::IDatabase& db, const QString& archive, const std::unordered_set<QString>& replaced, InpDataProvider& inpDataProvider)
+ProcessResult ProcessArchive(const QDir& outputDir, DB::IDatabaseWritable& db, const QString& archive, const std::unordered_set<QString>& replaced, InpDataProvider& inpDataProvider)
 {
 	const QFileInfo fileInfo(archive);
 	const auto      dstFilePath = outputDir.filePath(fileInfo.fileName());
@@ -195,7 +195,7 @@ Settings ProcessCommandLine(const QCoreApplication& app)
 	settings.arguments     = parser.positionalArguments();
 	settings.outputDir     = QDir { parser.value(FOLDER) };
 	settings.dumpWildCards = parser.value(DUMP);
-	settings.database      = Create(DB::Factory::Impl::Sqlite, std::format("path={};flag=READWRITE", parser.value(DATABASE)));
+	settings.database      = DB::Factory::Create<DB::IDatabaseWritable>(DB::IFactory::Impl::Sqlite, std::format("path={}", parser.value(DATABASE)));
 
 	return settings;
 }

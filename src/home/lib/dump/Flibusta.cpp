@@ -336,7 +336,7 @@ private: // IDatabase
 		return m_name;
 	}
 
-	DB::IDatabase& SetDatabase(std::unique_ptr<DB::IDatabase> db) noexcept override
+	DB::IDatabaseWritable& SetDatabase(std::unique_ptr<DB::IDatabaseWritable> db) noexcept override
 	{
 		m_db = std::move(db);
 		return *m_db;
@@ -501,8 +501,8 @@ private:
 	}
 
 private:
-	std::unique_ptr<DB::IDatabase> m_db;
-	const QString                  m_name { "flibusta" };
+	std::unique_ptr<DB::IDatabaseWritable> m_db;
+	const QString                          m_name { "flibusta" };
 };
 
 } // namespace
