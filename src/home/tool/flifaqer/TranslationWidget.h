@@ -2,10 +2,10 @@
 
 #include <QWidget>
 
+#include "fnd/ISettings.h"
 #include "fnd/NonCopyMovable.h"
 #include "fnd/memory.h"
 
-#include "settings/ISettings.h"
 #include "utilgui/ScrollBarController.h"
 
 class QAbstractItemModel;

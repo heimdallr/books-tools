@@ -128,19 +128,6 @@ endif()
 find_package(Qt${QT_MAJOR_VERSION} REQUIRED COMPONENTS ${QtModules})
 get_filename_component(QT_ROOT "${Qt${QT_MAJOR_VERSION}_DIR}/../../.." ABSOLUTE)
 
-set(BIT7Z_AUTO_FORMAT ON CACHE BOOL "enable auto format support" FORCE)
-set(BIT7Z_USE_NATIVE_STRING ON CACHE BOOL "enable native string" FORCE)
-set(BIT7Z_USE_STD_BYTE ON CACHE BOOL "enable std::byte" FORCE)
-set(BIT7Z_CUSTOM_7ZIP_PATH "${EXT_ROOT}/zip/7z/7-Zip" CACHE PATH "")
-add_subdirectory(${EXT_ROOT}/zip/7z/bit7z)
-option(USE_LIBXML2 ON)
-add_subdirectory(${EXT_ROOT}/libmobi)
-if(MSVC)
-	set_property(TARGET bit7z PROPERTY FOLDER ThirdParty)
-	set_property(TARGET mobi PROPERTY FOLDER ThirdParty)
-	set_target_properties(mobi PROPERTIES COMPILE_OPTIONS /W0)	
-endif()
-
 include(${BUILDSCRIPTS_ROOT}/cmake/target.cmake)
 include(${BUILDSCRIPTS_ROOT}/cmake/sdk.cmake)
 
@@ -173,11 +160,9 @@ include(${FOUNDATION_ROOT}/utilgui/utilgui.cmake)
 include(${FOUNDATION_ROOT}/icu/icu.cmake)
 include(${FOUNDATION_ROOT}/platform/platform.cmake)
 include(${FOUNDATION_ROOT}/platformgui/platformgui.cmake)
-include(${FOUNDATION_ROOT}/settings/settings.cmake)
 
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/src/home/resources/locales)
 
-file(WRITE "${CMAKE_BINARY_DIR}/var/7z" "${7zip_BIN_DIR}/")
 file(WRITE "${CMAKE_BINARY_DIR}/var/version" ${PRODUCT_VERSION})
 file(WRITE "${CMAKE_BINARY_DIR}/var/os" ${CMAKE_HOST_SYSTEM_NAME})
 

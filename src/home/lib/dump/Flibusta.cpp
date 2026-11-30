@@ -10,6 +10,7 @@
 #include "database/interface/IDatabase.h"
 #include "database/interface/IQuery.h"
 
+#include "platform/StrUtil.h"
 #include "util/executor/ThreadPool.h"
 #include "util/language.h"
 

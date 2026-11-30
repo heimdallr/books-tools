@@ -11,8 +11,9 @@
 #include <Hypodermic/Container.h>
 #include <Hypodermic/ContainerBuilder.h>
 
+#include "fnd/ISettings.h"
+
 #include "logging/init.h"
-#include "settings/ISettings.h"
 
 #include "AppConstant.h"
 #include "Constant.h"

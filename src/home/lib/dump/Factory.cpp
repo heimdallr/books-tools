@@ -16,6 +16,7 @@
 #include "database/interface/ITransaction.h"
 
 #include "database/factory/Factory.h"
+#include "platform/StrUtil.h"
 
 #include "IDump.h"
 #include "log.h"

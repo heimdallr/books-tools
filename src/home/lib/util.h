@@ -30,7 +30,7 @@ class InpDataProvider;
 class IDump;
 struct Book;
 
-using InpData = std::unordered_multimap<QString, std::shared_ptr<Book>, Util::CaseInsensitiveHash<QString>>;
+using InpData = Util::QtStringMap<QString, std::shared_ptr<Book>, Qt::CaseInsensitive>;
 
 struct FileInfo
 {

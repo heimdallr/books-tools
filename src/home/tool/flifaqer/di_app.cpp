@@ -1,7 +1,8 @@
 #include "di_app.h"
 
+#include "fnd/Settings.h"
+
 #include "Hypodermic/Hypodermic.h"
-#include "settings/Settings.h"
 
 #include "MainWindow.h"
 #include "model.h"

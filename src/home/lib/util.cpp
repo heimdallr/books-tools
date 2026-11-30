@@ -347,7 +347,7 @@ InpData CreateInpData(const IDump& dump, std::unordered_map<QString, QString>& s
 				.hash      = query.Get<const char*>(16),
 			});
 			book->title.replace(QChar { 0x2028 }, ' ');
-			it = inpData.emplace(book->libId, book);
+			it = inpData.emplace(book->libId, book).first;
 
 			while (true)
 			{

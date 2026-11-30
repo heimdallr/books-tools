@@ -31,6 +31,7 @@
 #include "lib/util.h"
 #include "logging/LogAppender.h"
 #include "logging/init.h"
+#include "platform/StrUtil.h"
 #include "util/GenresLocalization.h"
 #include "util/LogConsoleFormatter.h"
 #include "util/executor/ThreadPool.h"

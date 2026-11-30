@@ -324,7 +324,7 @@ Book* InpDataProvider::AddBook(Book* book)
 Book* InpDataProvider::AddBook(std::unique_ptr<Book> book)
 {
 	auto  key    = book->GetUid();
-	auto& result = m_data.emplace(std::move(key), std::move(book))->second;
+	auto& result = m_data.emplace(std::move(key), std::move(book)).first->second;
 	return m_books.emplace_back(result.get());
 }
 
@@ -350,7 +350,7 @@ Book* InpDataProvider::SetFile(const UniqueFile::Uid& uid, QString id, const siz
 	}
 
 	assert(it->second);
-	auto& book   = m_data.emplace(QString("%1#%2").arg(uid.folder, file), it->second)->second;
+	auto& book   = m_data.emplace(QString("%1#%2").arg(uid.folder, file), it->second).first->second;
 	book->id     = std::move(id);
 	book->folder = uid.folder;
 	if (size != 0)
