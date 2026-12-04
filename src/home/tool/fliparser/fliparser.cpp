@@ -182,6 +182,7 @@ public:
 		Zip zip(zipFileName, ZipDetails::Format::SevenZip);
 		zip.SetProperty(ZipDetails::PropertyId::SolidArchive, false);
 		zip.SetProperty(Zip::PropertyId::CompressionMethod, QVariant::fromValue(Zip::CompressionMethod::Ppmd));
+		zip.SetProperty(Zip::PropertyId::CompressionLevel, QVariant::fromValue(Zip::CompressionLevel::Normal));
 		zip.Write(*m_zipFiles);
 	}
 
