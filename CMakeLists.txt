@@ -80,6 +80,12 @@ if(MSVC)
 		/wd4503	# decorated name length exceeded, name was truncated
 		/bigobj # number of sections exceeded object file format limit
 	)
+
+	if("${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
+	    add_compile_options(/Od /Zi /Gy)
+    	add_link_options(/PROFILE /INCREMENTAL:NO /DEBUG /OPT:REF /OPT:ICF)
+	    configure_file("${EXT_ROOT}/scripts/config/.runsettings" "${CMAKE_BINARY_DIR}/.runsettings" COPYONLY)
+	endif()
 else()
 	SET(CMAKE_SKIP_BUILD_RPATH FALSE)
 	SET(CMAKE_INSTALL_RPATH_USE_LINK_PATH FALSE)
@@ -181,6 +187,15 @@ include("src/home/lib/lib.cmake")
 include("src/home/tool/tool.cmake")
 
 enable_testing()
+
+if("${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
+	file(WRITE "${CMAKE_BINARY_DIR}/bin/qt.conf" 
+    	"[Paths]\n"
+	    "Prefix = ${QT_INSTALL_DIR}\n"
+    	"Plugins = plugins\n"
+	)
+	return()
+endif()
 
 if (DEFINED CPACK_GENERATOR)
 	set(CPACK_PACKAGE_FILE_NAME "flitools-${CMAKE_PROJECT_VERSION}-${CMAKE_HOST_SYSTEM_NAME}")

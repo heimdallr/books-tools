@@ -13,6 +13,9 @@ set(QT_LRELEASE_TOOL ${QT_BIN_DIR}/lrelease${EXECUTABLE_EXT})
 if (NOT EXISTS ${QT_LRELEASE_TOOL})
 	message(FATAL_ERROR "QT_LRELEASE_TOOL not found: ${QT_LRELEASE_TOOL}")
 endif()
+if (NOT EXISTS ${QT_TRANSLATIONS_DIR})
+	message(FATAL_ERROR "QT_TRANSLATIONS_DIR not found: ${QT_TRANSLATIONS_DIR}")
+endif()
 
 set(locales en ru uk)
 
@@ -33,7 +36,6 @@ set(LUPDATE_COMMAND_PARAMETERS
 	-locations none
 	-extensions cpp,h,ui
 	-sort-messages
-	-no-obsolete
 )
 
 set(LUPDATE_COMMAND
@@ -55,3 +57,12 @@ foreach(LRELEASE_PARAMETERS ${LRELEASE_LIST})
 	    WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/../../
 	)
 endforeach()
+add_custom_target(locales ${LRELEASE_LIST})
+add_custom_target(locales_update_no_obsolete 
+	COMMAND ${LUPDATE_COMMAND} -no-obsolete
+    WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/../../
+)
+if(MSVC)
+	set_property(TARGET locales PROPERTY FOLDER Resources/Locales)
+	set_property(TARGET locales_update_no_obsolete PROPERTY FOLDER Resources/Locales)
+endif()

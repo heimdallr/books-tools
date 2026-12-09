@@ -120,6 +120,10 @@
         <translation>Астрологія</translation>
     </message>
     <message>
+        <source>auto_biography</source>
+        <translation>Автобіографії</translation>
+    </message>
+    <message>
         <source>auto_business</source>
         <translation>Автосправа</translation>
     </message>
