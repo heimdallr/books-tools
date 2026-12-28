@@ -12,7 +12,7 @@ set /p SEVEN_ZIP_PATH=<%BUILD_DIR%\var\7z
 set /p OS=<%BUILD_DIR%\var\os
 
 echo building
-cmake --build %BUILD_DIR% --config Release
+call %run% "%BUILD_DIR%\build.log" cmake --build %BUILD_DIR% --config Release
 if %errorlevel% NEQ 0 goto Error
 
 cmake --install %BUILD_DIR% --prefix %BUILD_DIR%/flitools
@@ -29,7 +29,7 @@ rem if %errorlevel% NEQ 0 goto Error
 echo installer creating
 mkdir %~dp0build\installer
 
-7z a %~dp0build\installer\flitools_%PRODUCT_VERSION%_%OS%.7z %BUILD_DIR%\flitools
+call %run% "%BUILD_DIR%\7z.log" 7z a %~dp0build\installer\flitools_%PRODUCT_VERSION%_%OS%.7z %BUILD_DIR%\flitools
 
 goto End
 

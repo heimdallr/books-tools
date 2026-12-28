@@ -181,9 +181,9 @@ bool Validate(const QString& path, const QString& ext)
 
 struct Task
 {
-	EventLooper&               eventLooper;
-	Network::Downloader        downloader;
-	std::unique_ptr<QIODevice> stream;
+	EventLooper&                          eventLooper;
+	std::unique_ptr<Network::IDownloader> downloader { Network::AbstractDownloader::Create() };
+	std::unique_ptr<QIODevice>            stream;
 
 	Task(const QString& path, const QString& file, EventLooper& eventLooper, std::unique_ptr<QIODevice> stream, std::function<void(bool)> callback)
 		: eventLooper { eventLooper }
@@ -191,7 +191,7 @@ struct Task
 	{
 		eventLooper.Add();
 
-		downloader.Download(
+		downloader->Download(
 			path + file,
 			*this->stream,
 			[this_ = this, file, callback = std::move(callback)](size_t, const int code, const QString& message) {
